@@ -18,7 +18,13 @@ const bgm=document.getElementById('bgm'),toggleSong=document.getElementById('tog
 let musicTouched=false
 bgm.volume=0.3
 level.oninput=()=>{bgm.volume=Number(level.value)/100}
-function playSong(){bgm.play().catch(()=>{toggleSong.textContent='♫ Tentar novamente'})}
+function playSong(){bgm.play().catch(()=>{if(bgm.paused)toggleSong.textContent='♫ Tocar música'})}
+function unlockMusic(event){
+ if(musicTouched||!bgm.paused||toggleSong.contains(event.target)||event.key==='Escape'||event.repeat)return
+ playSong()
+}
+for(const type of ['click','keydown','touchend'])document.addEventListener(type,unlockMusic,{capture:true,passive:true})
+bgm.addEventListener('playing',()=>{for(const type of ['click','keydown','touchend'])document.removeEventListener(type,unlockMusic,true)},{once:true})
 bgm.onplay=()=>toggleSong.textContent='Ⅱ Pausar música'
 bgm.onpause=()=>toggleSong.textContent='♫ Tocar música'
 toggleSong.onclick=()=>{musicTouched=true;if(bgm.paused)playSong();else bgm.pause()}
@@ -97,4 +103,5 @@ if(k===3||k===5)get('seq').textContent=route.map(i=>fmt(base+step*i)).join(' →
 ride()}
 function end(){app.innerHTML='<article><div class="crew">Aurora e R.O.M.</div><h2>✦ Estação final!</h2>'+points.map((p,i)=>'<section><b>'+(teams>1?'Equipe '+(i+1):'Sua pontuação')+' · '+p+'/60 ★ '+(teams>1&&p===Math.max(...points)?'🏆':'')+'</b>'+log.filter((_,j)=>j%teams===i).map(([l,s,h])=>'<p>'+names[l]+' — '+(s===10?'1ª tentativa':s?'2ª tentativa':'retomar')+(h?' · com dica':'')+'</p>').join('')+'</section>').join('')+'<button onclick="home()">Nova partida</button> <button onclick="print()">Imprimir resultado</button></article>'}
 home()
+playSong()
 </script></html>
